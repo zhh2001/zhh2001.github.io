@@ -7,15 +7,15 @@ description: 比较 WSL 1 与 WSL 2，记录发行版安装、文件访问、网
 
 WSL（Windows Subsystem for Linux）提供在 Windows 上运行 Linux 发行版和工具的环境。本仓库中的 Mininet、Scapy 和 P4 实验可以在 WSL 2 中进行，工具的安装和配置仍在相应发行版内完成。
 
-WSL 1 通过系统调用转换层运行 Linux 程序，WSL 2 则在受管理的轻量虚拟机中运行真实 Linux 内核。涉及网络命名空间、veth 和软件交换机的实验宜使用 WSL 2，并确认当前内核支持所需功能。两种架构的区别可参考 [Microsoft 官方说明](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/compare-versions.md#comparing-wsl-1-and-wsl-2)。
+WSL 1 通过系统调用转换层运行 Linux 程序，WSL 2 则在受管理的轻量虚拟机中运行真实 Linux 内核。涉及网络命名空间、veth 和软件交换机的实验宜使用 WSL 2，并确认当前内核支持所需功能。
 
-本文命令以 Windows PowerShell 为主，发行版名称使用 `Ubuntu`。实际操作前，用 `wsl --list --verbose` 确认本机注册名称并替换示例中的名称。若从 WSL 的 Bash 中调用这些管理命令，使用 `wsl.exe`。命令范围可对照 [官方命令参考](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/basic-commands.md)，新选项还需查看本机 `wsl --help`。
+本文命令以 Windows PowerShell 为主，发行版名称使用 `Ubuntu`。实际操作前，用 `wsl --list --verbose` 确认本机注册名称并替换示例中的名称。若从 WSL 的 Bash 中调用这些管理命令，使用 `wsl.exe`。
 
 ## 安装条件
 
-本文采用 `wsl --install` 的安装流程。[官方安装说明](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/install.md#prerequisites)要求 Windows 10 2004（Build 19041）及以上，或 Windows 11。更旧的系统需核对手动安装文档。
+本文采用 `wsl --install` 的安装流程。要求 Windows 10 2004（Build 19041）及以上，或 Windows 11。更旧的系统需核对手动安装文档。
 
-初次安装时，以管理员身份打开 PowerShell，让安装程序启用所需 Windows 功能，并按提示重启。WSL 2 还需要在 BIOS/UEFI 中启用 CPU 虚拟化，以及 Windows 的“虚拟机平台”功能。该组件提供 Hyper-V 架构中的部分虚拟化能力，家庭版 Windows 也支持，相关要求见 [官方 FAQ](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/faq.yml)。
+初次安装时，以管理员身份打开 PowerShell，让安装程序启用所需 Windows 功能，并按提示重启。WSL 2 还需要在 BIOS/UEFI 中启用 CPU 虚拟化，以及 Windows 的“虚拟机平台”功能。该组件提供 Hyper-V 架构中的部分虚拟化能力。
 
 日常进入发行版、查询状态通常不需要管理员 PowerShell。Linux 中的 `root`、`sudo` 与 Windows 管理员权限也不是同一套权限。
 
@@ -95,7 +95,7 @@ wsl --distribution Ubuntu --cd ~
 
 ## 文件存放位置
 
-Linux 工具频繁读写的代码、编译产物和实验数据，通常放在 Linux 文件系统中，例如 `~/projects`。WSL 2 从 `/mnt/c`、`/mnt/d` 访问 Windows 文件系统存在跨系统访问开销，具体影响取决于工作负载。相关建议见 [文件系统文档](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/filesystems.md#file-storage-and-performance-across-file-systems)。
+Linux 工具频繁读写的代码、编译产物和实验数据，通常放在 Linux 文件系统中，例如 `~/projects`。WSL 2 从 `/mnt/c`、`/mnt/d` 访问 Windows 文件系统存在跨系统访问开销，具体影响取决于工作负载。
 
 Windows 可以通过文件资源管理器的 `\\wsl.localhost\Ubuntu\` 路径访问 Linux 文件。在 Linux 当前目录执行 `explorer.exe .`，也可打开对应位置。需要同时使用 Windows 编辑器和 Linux 编译工具时，可以通过这类访问方式保持项目存放在 Linux 文件系统中。
 
@@ -134,13 +134,13 @@ wsl --distribution Ubuntu-dev
 default=alice
 ```
 
-这里的 `alice` 应替换为实际 Linux 用户名。保存后，回到 PowerShell 终止 `Ubuntu-dev` 再启动，让配置生效。相关配置见 [导入发行版](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/use-custom-distro.md#add-wsl-specific-components-like-a-default-user)和 [用户配置](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/wsl-config.md#user-settings)。
+这里的 `alice` 应替换为实际 Linux 用户名。保存后，回到 PowerShell 终止 `Ubuntu-dev` 再启动，让配置生效。
 
 WSL 2.6.3 还支持 `wsl --manage Ubuntu --move "D:\wsl\Ubuntu"`，可以直接移动 WSL 2 发行版。使用前应在本机帮助中确认支持，停止目标发行版并选择未被占用的位置。它不会额外生成备份，迁移前仍应保存可恢复副本。该版本的[移动实现](https://github.com/microsoft/WSL/blob/eb7b0cff015998c199f62b2150c1cd8b5fcfe7b3/src/windows/service/exe/LxssUserSession.cpp#L908-L960)要求目标发行版已经停止。
 
 ## 配置与 systemd
 
-WSL 的两类配置文件作用范围不同，具体选项见 [官方配置说明](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/wsl-config.md)：
+WSL 的两类配置文件作用范围不同：
 
 | 文件         | 位置与作用                                                                         |
 | ------------ | ---------------------------------------------------------------------------------- |
@@ -177,8 +177,6 @@ ps -p 1 -o comm=
 systemctl list-unit-files --type=service
 ```
 
-具体要求见 [systemd 文档](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/systemd.md#how-to-enable-systemd)。
-
 ## 网络模式与实验连通性 {#网络实验注意事项}
 
 WSL 2 默认采用 NAT 网络。Windows 通常可通过 `localhost` 访问 WSL 中监听的 TCP 服务，反方向从 Linux 访问 Windows 服务时，NAT 模式下通常使用 Windows 在虚拟网络中的地址。在 Linux 中先查看实际地址和路由：
@@ -190,7 +188,7 @@ ip -4 route show default
 
 默认 NAT 环境中，默认网关通常对应 Windows 在该虚拟网络中的地址。启用 DNS tunneling 后，`/etc/resolv.conf` 中的 DNS 地址可能是专用隧道地址，用于域名解析。访问 Windows 服务时，应按实际路由确认宿主机地址。
 
-Windows 11 22H2 及以上配合支持该功能的 WSL 版本，可在 `.wslconfig` 的 `[wsl2]` 段配置 `networkingMode=mirrored`。镜像模式支持 Linux 通过 `127.0.0.1` 访问 Windows 服务，但监听地址和 Windows、Hyper-V 防火墙规则仍会影响连通性。具体行为见 [官方网络说明](https://github.com/MicrosoftDocs/WSL/blob/a1473a69d10c9eacdfe5e99f7496652795af28d9/WSL/networking.md)。
+Windows 11 22H2 及以上配合支持该功能的 WSL 版本，可在 `.wslconfig` 的 `[wsl2]` 段配置 `networkingMode=mirrored`。镜像模式支持 Linux 通过 `127.0.0.1` 访问 Windows 服务，但监听地址和 Windows、Hyper-V 防火墙规则仍会影响连通性。
 
 Mininet 的 h1、h2 位于独立网络命名空间中。Windows 访问这些节点的拓扑地址时，需要配置通往拓扑网段的路由或转发。可以先在 WSL 内按 [Mininet 笔记](./mininet.md)验证拓扑，再分别检查 Windows 与 WSL 之间的通信。
 
