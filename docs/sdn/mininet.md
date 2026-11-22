@@ -6,11 +6,7 @@ outline: deep
 
 # Mininet 网络拓扑与实验 {#mininet}
 
-Mininet 是基于 Linux 的网络仿真（network emulation）工具。它通过进程、网络命名空间和虚拟链路构建主机与交换机，在同一台机器上运行真实的协议栈和应用，常用于 SDN 教学、原型验证和实验复现。
-
-本文按 [Mininet 2.3.0 源码](https://github.com/mininet/mininet/tree/d7f399d7a1200b602bd6a95ae88bae1009664d4a) 说明命令和 API。验证环境为 Ubuntu 24.04（WSL2）、Python 3.12、Mininet 2.3.0、Open vSwitch 3.3.9 和 iperf 2.1.9。其他发行版的软件包和默认配置可能不同，实验前应记录实际版本。
-
-所有节点共享宿主机内核及计算资源。节点数量和吞吐量受 CPU、内存、调度、交换机实现和链路配置影响，测量结果反映该宿主机和实验配置下的软件网络性能。
+Mininet 是基于 Linux 的网络仿真工具。它通过进程、网络命名空间和虚拟链路构建主机与交换机，在同一台机器上运行真实的协议栈和应用，常用于 SDN 原型验证和实验复现。
 
 ## 安装
 
