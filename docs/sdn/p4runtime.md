@@ -10,10 +10,6 @@ P4 程序定义数据包的解析和处理逻辑。程序装入设备后，控�
 
 这份笔记依据 [P4Runtime v1.5.0 规范](https://p4lang.github.io/p4runtime/spec/v1.5.0/P4Runtime-Spec.html) 和同版本的 [Protobuf 定义](https://github.com/p4lang/p4runtime/tree/v1.5.0/proto) 整理。先介绍 P4Runtime 在系统中的位置，再讨论 P4Info、实体和 RPC，最后用 Python 与 BMv2 验证基本交互。示例使用 v1model 架构，API 版本为 1.3.0，文中涉及的 v1.5.0 新特性需要另行确认目标支持。
 
-::: info 规范用语
-规范里的 **MUST / MUST NOT** 表示实现必须遵守，**SHOULD / SHOULD NOT** 表示通常应当遵守，只有充分理由才能偏离，**MAY** 表示可选能力。本文引用协议要求时沿用这些强度，部署建议和示例的选择会单独说明。
-:::
-
 ## 1 P4Runtime 在系统中的位置
 
 编译和控制流程中有五个主要部分：
@@ -97,7 +93,7 @@ Controller                         P4Runtime Server
 
 这里的 volatile 描述状态会自行变化，与重启后是否持久化是两个问题。完整服务器重启会清空转发状态，支持 ISSU 的升级流程则可能保留状态。流水线配置操作另有明确的状态保留规则，见第 7 节。
 
-## 4 控制器为什么需要 P4Runtime？
+## 4 控制器为什么需要 P4Runtime
 
 规范列出的用例可以归纳为四类：
 
