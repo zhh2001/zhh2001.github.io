@@ -8,8 +8,6 @@ outline: [2, 3]
 
 在 Mininet 中验证转发规则或调整链路参数后，可以用 iperf 生成 TCP、UDP 流量，观察端到端吞吐量、UDP 丢包和抖动。报告统计的是 socket 层的数据传输。解读链路利用率时，还需计入 IP、TCP/UDP 和链路层头部等开销。
 
-本文以 Linux 上的 iperf 2.1.9 为主，命令名为 `iperf`。版本对照和 JSON 示例采用 iperf 3.16，命令名为 `iperf3`。参数依据 [iperf 2.1.9 官方发行源码](https://downloads.sourceforge.net/project/iperf2/iperf-2.1.9.tar.gz)中的 `man/iperf.1`、参数解析与报告实现，以及 [iperf 3.16 手册](https://github.com/esnet/iperf/blob/f9481e1cd35159929458513692e4a8f9fdd1bd6f/src/iperf3.1)。这两个版本用于说明本文的实验环境，安装其他版本时应重新核对两端的 `--help` 和版本号。
-
 ## iperf 2 与 iperf 3
 
 两者独立开发，测试协议不兼容。客户端和服务端需要使用同一系列工具。
