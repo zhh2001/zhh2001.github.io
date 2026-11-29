@@ -38,28 +38,6 @@ hero:
     - theme: alt
       text: About Me
       link: /resume
-features:
-  - icon:
-      src: /p4/p4-logo.svg
-      width: 30
-    title: P4
-    details: Programming Protocol-independent Packet Processors
-    link: https://github.com/zhh2001/p4-language-guide-zh
-    linkText: View Notes
-  - icon:
-      src: /mininet/favicon.png
-      width: 26
-    title: Mininet
-    details: An Instant Virtual Network
-    link: /sdn/mininet
-    linkText: View Notes
-  - icon:
-      src: /go/grpc.png
-      width: 28
-    title: gRPC
-    details: A High-Performance, Open-Source Universal RPC Framework
-    link: /go/grpc
-    linkText: View Notes
 ---
 
 ---
