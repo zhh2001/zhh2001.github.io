@@ -8,10 +8,6 @@
     margin-bottom: 64px !important;
 }
 
-.VPHome .VPHomeFeatures {
-    margin-bottom: 32px !important;
-}
-
 .VPHome .VPTeamMembers.medium.count-1 .container {
     max-width: 100% !important;
 }
@@ -53,14 +49,6 @@
     .VPHome .VPHero .image-container .VPImage {
         max-width: min(320px, 100%);
     }
-}
-
-.code-page .VPDoc {
-    padding: 32px;
-}
-
-.code-page .content {
-    max-width: none !important;
 }
 
 .MathJax {
