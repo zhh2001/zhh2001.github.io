@@ -40,8 +40,6 @@ hero:
       link: /resume
 ---
 
----
-
 <script setup>
 import { VPTeamMembers } from 'vitepress/theme';
 
