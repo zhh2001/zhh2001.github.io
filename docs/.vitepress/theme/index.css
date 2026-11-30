@@ -9,7 +9,8 @@
 }
 
 .VPHome .VPTeamMembers.medium.count-1 .container {
-    max-width: 100% !important;
+    margin-inline: auto !important;
+    justify-content: center;
 }
 
 .VPHome .VPHero .image-container {
