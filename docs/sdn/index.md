@@ -146,4 +146,4 @@ SDN 的收益来自更一致的策略、更短的变更路径和更完整的状�
 3. 在 [P4Runtime 中文教程（GitHub）](https://github.com/zhh2001/p4runtime-cn-labs) 中用 P4Net 练习配置流水线、读写表项和控制器主备切换。
 4. 阅读 [P4 INT](/sdn/int)，了解数据平面如何采集并导出逐跳状态。
 
-搭建 OVS 拓扑或练习 OpenFlow 时，可以参考 [Mininet](/sdn/mininet)。需要测量吞吐量、UDP 丢包和抖动时，可以参考 [iPerf](/sdn/iperf)。
+在 P4Net 拓扑中测量吞吐量、UDP 丢包和抖动，可以参考 [iPerf](/sdn/iperf)。搭建 OVS 拓扑或练习 OpenFlow 时，可以参考 [Mininet](/sdn/mininet)。

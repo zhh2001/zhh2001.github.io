@@ -1,12 +1,12 @@
 ---
 title: iPerf 网络吞吐测试与结果解读
-description: 在 Mininet 等 Linux 实验环境中使用 iperf 2 和 iperf 3 测试 TCP、UDP 流量，比较版本与参数差异，解读吞吐量、UDP 丢包和抖动，并说明统计口径。
+description: 在 P4Net 的双主机 BMv2 拓扑中用 iperf 2 和 iperf 3 测试 TCP、UDP 流量，比较版本与参数差异，解读吞吐量、UDP 丢包和抖动。
 outline: [2, 3]
 ---
 
 # iPerf 网络吞吐测试 {#iperf}
 
-在 Mininet 中验证转发规则或调整链路参数后，可以用 iperf 生成 TCP、UDP 流量，观察端到端吞吐量、UDP 丢包和抖动。报告统计的是 socket 层的数据传输。解读链路利用率时，还需计入 IP、TCP/UDP 和链路层头部等开销。
+先用 P4Net 启动两台主机和一台 BMv2 交换机，再用 iperf 生成 TCP、UDP 流量，观察端到端吞吐量、UDP 丢包和抖动。报告统计的是 socket 层的数据传输。解读链路利用率时，还需计入 IP、TCP/UDP 和链路层头部等开销。
 
 ## iperf 2 与 iperf 3
 
@@ -46,39 +46,60 @@ iperf version 2.1.9 (14 March 2023) pthreads
 
 `pthreads` 表示这个构建启用了 POSIX 线程。包管理器提供的版本随发行版而变化，记录实验结果时要保存客户端和服务端的实际版本。
 
-下面的 iperf 2 示例使用 Mininet 2.3.0 的两主机拓扑。显式指定 IP 地址段，便于复现：
+### 启动 P4Net 拓扑
+
+按 [P4Net 安装指南](https://zhh2001.github.io/p4net/zh/getting-started/installation/) 准备 CLI、p4c 和 BMv2。在终端 A 启动 P4Net v1.12.0 自带的双栈示例，供后面的 IPv4 和 IPv6 测试共用。
 
 ```shell
-sudo mn --topo minimal --switch ovsbr --controller none --ipbase 10.0.1.0/24
+git clone --branch v1.12.0 --depth 1 https://github.com/zhh2001/p4net.git
+cd p4net
+sudo "$(command -v p4net)" examples/dual_stack/topology.py
 ```
 
-进入 CLI 后检查地址和连通性：
+进入 P4Net CLI 后，先检查地址、连通性和两台主机的网络命名空间。
 
 ```shell
-mininet> h1 ip -brief address
-mininet> h2 ip -brief address
-mininet> pingall
+p4net> h1 cmd ip -brief address
+p4net> h2 cmd ip -brief address
+p4net> pingall
+p4net> pingall6
+p4net> h1 cmd ip netns identify
+p4net> h2 cmd ip netns identify
 ```
 
-h1、h2 的 IPv4 地址分别为 `10.0.1.1`、`10.0.1.2`。这里采用 OVS 独立桥，不依赖控制器。默认链路没有配置限速，因此测试值主要反映本机内核和 CPU 的处理能力。需要模拟链路带宽、时延或丢包时，可参考 [Mininet](./mininet.md) 中的 TCLink 配置。
+h1、h2 的 IPv4 地址分别为 `10.0.0.1`、`10.0.0.2`，IPv6 地址分别为 `fd00::1`、`fd00::2`，命名空间名称就是 `h1`、`h2`。示例中的 BMv2 程序在端口 1 和 2 之间双向转发帧，两次连通性检查都应显示 `2/2 succeeded`。拓扑没有配置链路限速，实测值反映这套 BMv2 软件转发和 Linux 环境的处理能力。
 
-`mininet>` 是提示符，不属于命令。Mininet CLI 会把节点命令中的 h2 替换为对应 IP，但普通 shell 不会自动识别这个名字。下文使用完整 IP 地址。
+`p4net>` 是提示符。`h1 cmd` 在 h1 的网络命名空间中执行命令，超时为 30 秒。更长的测试可在普通终端用 `sudo ip netns exec` 进入 h1 的命名空间运行，下面的 iperf 3 示例演示了这种用法。参见 [P4Net CLI 参考](https://zhh2001.github.io/p4net/zh/cli/)。
+
+### 打开服务端终端
+
+在普通终端 B 打开 h2 命名空间中的 Bash。后文的服务端启动、监听检查和停止命令都在这个 Bash 中执行。
+
+```shell
+sudo ip netns exec h2 bash
+```
+
+进入 h2 后，为本次实验单独创建一个日志目录。
+
+```shell
+iperf_log_dir=$(mktemp -d)
+printf '日志目录 %s\n' "$iperf_log_dir"
+```
 
 ## 最小 TCP 测试
 
-在 h2 启动服务端，并保留进程对象和日志文件：
+在终端 B 启动 TCP 服务端，用 `$!` 保存 PID，便于结束时清理。
 
 ```shell
-mininet> px import subprocess
-mininet> px tcp_log = open('/tmp/h2-iperf-tcp.log', 'w')
-mininet> px tcp_server = h2.popen(['iperf', '-s', '-p', '5001', '-i', '1'], stdout=tcp_log, stderr=subprocess.STDOUT)
-mininet> h2 ss -ltn 'sport = :5001'
+iperf -s -p 5001 -i 1 > "$iperf_log_dir/tcp.log" 2>&1 &
+tcp_server=$!
+ss -ltn 'sport = :5001'
 ```
 
-确认输出中出现监听记录后，在 h1 发起测试：
+确认端口已监听后，回到终端 A 从 h1 发起测试。
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -p 5001 -t 5 -i 1
+p4net> h1 cmd iperf -c 10.0.0.2 -p 5001 -t 5 -i 1
 ```
 
 默认方向为客户端 h1 向服务端 h2 发送数据。省略 `-t` 时，客户端默认发送 10 秒。后续 TCP 示例继续使用这个服务端，全部测试结束后再清理。
@@ -108,8 +129,8 @@ TCP 客户端通常报告写入 socket 的数据，服务端报告从 socket 读
 默认使用 `a`。报告中的 `Transfer` 仍以字节计量，例如 `MBytes` 按 2²⁰ 字节换算，`Mbits/sec` 则按 10⁶ bit/s 换算。
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -t 5 -f m
-mininet> h1 iperf -c 10.0.1.2 -t 5 -f K
+p4net> h1 cmd iperf -c 10.0.0.2 -t 5 -f m
+p4net> h1 cmd iperf -c 10.0.0.2 -t 5 -f K
 ```
 
 数值参数的后缀是另一套规则。iperf 2.1.9 的 `-b`、`-n`、`-l`、`-w` 使用小写 `k/m/g` 表示 10³、10⁶、10⁹，大写 `K/M/G` 表示 2¹⁰、2²⁰、2³⁰。参数本身决定单位：`-b 10M` 是 10,485,760 bit/s，`-n 100M` 是 104,857,600 字节。
@@ -121,7 +142,7 @@ iperf 3.16 的速率参数 `-b` 使用十进制倍率，`-b 10M` 是 10,000,000 
 `-i n` 每隔 n 秒输出一次区间统计，结束时再输出汇总。iperf 2 默认不打印周期报告：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -t 10 -i 2
+p4net> h1 cmd iperf -c 10.0.0.2 -t 10 -i 2
 ```
 
 区间平均值会掩盖区间内的短暂突发。
@@ -141,7 +162,7 @@ UDP 载荷上限需根据路径上的 IP MTU 和实际头部计算。路径 MTU 
 `-m` 打印 TCP MSS，`-M n` 则请求设置 `TCP_MAXSEG`，两者作用不同：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -t 5 -m -e
+p4net> h1 cmd iperf -c 10.0.0.2 -t 5 -m -e
 ```
 
 计算 TCP MSS 选项值时，只扣除固定 IP 和 TCP 头部。IP MTU 为 1500 时，IPv4 为 1460 字节，IPv6 为 1440 字节。发送数据时还要为实际使用的 IP、TCP 选项留出空间，具体规则见 [RFC 6691 §2](https://www.rfc-editor.org/rfc/rfc6691.html#section-2)。
@@ -157,8 +178,8 @@ iperf 2.1.9 的普通 TCP 客户端在 `connect()` 前生成[设置报告](https
 `-n` 指定传输字节数，`-t` 指定发送时长，通常选择其中一种：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -n 100M
-mininet> h1 iperf -c 10.0.1.2 -t 60 -i 1
+p4net> h1 cmd iperf -c 10.0.0.2 -n 100M
+p4net> h1 cmd iperf -c 10.0.0.2 -t 20 -i 1
 ```
 
 iperf 2.1.9 按这两个选项的解析顺序切换结束模式。进程总运行时间还包括连接建立、数据排空和结果交换。
@@ -168,7 +189,7 @@ iperf 2.1.9 按这两个选项的解析顺序切换结束模式。进程总运�
 `-w n` 请求设置内核 socket 缓冲区。iperf 2.1.9 的普通正向测试中，客户端设置发送缓冲区，服务端设置接收缓冲区。UDP 也按发送或接收角色使用相应缓冲区。
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -t 5 -w 64K
+p4net> h1 cmd iperf -c 10.0.0.2 -t 5 -w 64K
 ```
 
 TCP 接收窗口、拥塞窗口、RTT 和主机处理能力都会影响吞吐量。`-w` 请求设置 socket 缓冲区，TCP 实际通告窗口需结合连接状态查看。Linux 对这些缓冲区值的记账还包含额外空间，读回值可能是请求值的两倍，也可能受内核上限约束。本环境中请求 `64K` 后报告显示 `128 KByte`。排查时应检查两端实际设置和内核限制。
@@ -182,53 +203,67 @@ TCP 接收窗口、拥塞窗口、RTT 和主机处理能力都会影响吞吐量
 服务端使用 `-B` 可限定监听地址，客户端使用它可指定源地址。例如：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -B 10.0.1.1 -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 -B 10.0.0.1 -t 5
 ```
 
 指定源地址不会替代路由选择。多网卡或多链路环境中，应先检查路由，必要时配置策略路由。Linux 上可使用 `%dev` 请求绑定设备，通常需要 root 或相应能力：
 
 ```shell
-mininet> h1 ip route get 10.0.1.2 from 10.0.1.1
-mininet> h1 iperf -c 10.0.1.2 -B 10.0.1.1%h1-eth0 -t 5
+p4net> h1 cmd ip route get 10.0.0.2 from 10.0.0.1
+p4net> h1 cmd iperf -c 10.0.0.2 -B 10.0.0.1%h1-eth0 -t 5
 ```
 
 UDP 组播服务端还可以通过 `-B` 指定加入的组地址。组播转发是否可用，需要另行检查接口、组成员关系和网络配置。
 
 ### `-V` 使用 IPv6
 
-iperf 2 使用 `-V`。两端需要已有可达的 IPv6 地址，单独增加这个选项不会自动配置网络。例如，在本拓扑中显式添加地址：
+iperf 2 使用 `-V`。双栈拓扑已经配好两端的 IPv6 地址，在终端 B 启动 UDP 服务端。
 
 ```shell
-mininet> h1 ip -6 addr add fd00:1::1/64 dev h1-eth0 nodad
-mininet> h2 ip -6 addr add fd00:1::2/64 dev h2-eth0 nodad
-mininet> px ipv6_server = h2.popen(['iperf', '-s', '-u', '-V', '-p', '5004'], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-mininet> h2 ss -lun 'sport = :5004'
-mininet> h1 iperf -c fd00:1::2 -V -u -p 5004 -b 1m -l 1400 -t 5
-mininet> px ipv6_server.terminate()
-mininet> py ipv6_server.wait(timeout=3)
+iperf -s -u -V -p 5004 > "$iperf_log_dir/ipv6.log" 2>&1 &
+ipv6_server=$!
+ss -lun 'sport = :5004'
 ```
 
-`nodad` 用于这个地址已明确分配的隔离实验，省去等待重复地址检测。实际网络应正常执行地址检测。iperf 3 的对应选项是 `-6`。
+确认服务端已监听后，在终端 A 发起 IPv6 测试。
+
+```shell
+p4net> h1 cmd iperf -c fd00::2 -V -u -p 5004 -b 1m -l 1400 -t 5
+```
+
+结束后，在终端 B 停止 IPv6 服务端。
+
+```shell
+kill "$ipv6_server"
+wait "$ipv6_server" || true
+```
+
+iperf 3 使用 `-6` 发起 IPv6 测试。
 
 ## UDP 测试与报告
 
-在 h2 启动 UDP 服务端。这里使用 5002，与前面的 TCP 服务区分：
+在终端 B 为 h2 启动 UDP 服务端。这次使用 5002，与前面的 TCP 服务区分。
 
 ```shell
-mininet> px udp_log = open('/tmp/h2-iperf-udp.log', 'w')
-mininet> px udp_server = h2.popen(['iperf', '-s', '-u', '-p', '5002', '-i', '1'], stdout=udp_log, stderr=subprocess.STDOUT)
-mininet> h2 ss -lun 'sport = :5002'
-mininet> h1 iperf -c 10.0.1.2 -u -p 5002 -b 10m -l 1400 -t 2 -i 1
+iperf -s -u -p 5002 -i 1 > "$iperf_log_dir/udp.log" 2>&1 &
+udp_server=$!
+ss -lun 'sport = :5002'
 ```
 
-确认监听就绪后再运行客户端。一次实测的汇总如下，实际结果取决于运行环境：
+确认监听就绪后，在终端 A 执行 UDP 客户端命令。
+
+```shell
+p4net> h1 cmd iperf -c 10.0.0.2 -u -p 5002 -b 10m -l 1400 -t 2 -i 1
+```
+
+下面是 P4Net 1.12.0 和 BMv2 1.15.0 上一次实测的汇总。
 
 ```text
-[  1] 0.0000-2.0016 sec  2.39 MBytes  10.0 Mbits/sec
+[  1] 0.0000-2.0015 sec  2.39 MBytes  10.0 Mbits/sec
 [  1] Sent 1790 datagrams
 [  1] Server Report:
 [ ID] Interval       Transfer     Bandwidth        Jitter   Lost/Total Datagrams
-[  1] 0.0000-2.0015 sec  2.39 MBytes  10.0 Mbits/sec   0.006 ms 0/1789 (0%)
+[  1] 0.0000-2.0014 sec  2.39 MBytes  10.0 Mbits/sec   0.046 ms 0/1789 (0%)
 ```
 
 发送端的速率说明它写出了多少数据，接收端报告则用于判断有多少数据到达应用。`Server Report` 依靠 UDP 结束交互返回，可能因丢包而缺失，禁用结束交互时也不会返回。收集结果时应保存服务端日志。
@@ -252,13 +287,13 @@ iperf 的常规 UDP jitter 采用 RTP 到达间隔抖动的平滑估计，算法
 iperf 2.1.9 的 UDP 默认目标为 1,048,576 bit/s，约 1.049 Mbit/s。TCP 默认不设置这个应用限速。为了便于比较，UDP 实验应显式指定速率：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -u -p 5002 -b 10000000 -l 1400 -t 10
+p4net> h1 cmd iperf -c 10.0.0.2 -u -p 5002 -b 10000000 -l 1400 -t 10
 ```
 
 iperf 2.1.9 的 TCP 在低目标速率下还会检查 `-l` 是否过大，例如 `-b 1m` 与默认 `-l 128K` 会产生不兼容提示。可以减小应用写入长度：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -b 1m -l 8K -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 -b 1m -l 8K -t 5
 ```
 
 对于 `-R` 的 TCP 测试，这个版本的 `-b` 限制的是客户端的读取速率，通过 TCP 流控间接影响反向发送。它与普通正向客户端限制写入速率的行为不同。
@@ -268,7 +303,7 @@ mininet> h1 iperf -c 10.0.1.2 -b 1m -l 8K -t 5
 ### `-R` 反向单向
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -R -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 -R -t 5
 ```
 
 连接仍由 h1 发起，数据改由 h2 发向 h1。iperf 2.1.9 使用已建立的 socket 完成角色反转，通常比需要额外回连的测试更容易用于 NAT 或防火墙路径。
@@ -276,8 +311,8 @@ mininet> h1 iperf -c 10.0.1.2 -R -t 5
 ### `--full-duplex` 与 `-d` 同时双向
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 --full-duplex -t 5
-mininet> h1 iperf -c 10.0.1.2 -d -L 5011 -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 --full-duplex -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 -d -L 5011 -t 5
 ```
 
 `--full-duplex` 在同一 socket 上同时收发，`-d` 另外建立反向连接。`-L` 指定客户端接收回连的监听端口，需要保证 h2 能连到 h1 的这个端口。
@@ -287,7 +322,7 @@ mininet> h1 iperf -c 10.0.1.2 -d -L 5011 -t 5
 ### `-r` 顺序双向
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -r -L 5012 -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 -r -L 5012 -t 5
 ```
 
 先测 h1 到 h2，再通过额外连接测 h2 到 h1。每个方向各发送约 5 秒，总运行时间还包括连接和收尾。两个方向不同时打流，但测试时刻也不同，结果仍可能受到背景负载变化影响。
@@ -295,8 +330,8 @@ mininet> h1 iperf -c 10.0.1.2 -r -L 5012 -t 5
 ### `-P` 并行流
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -P 4 -t 10 -i 1
-mininet> h1 iperf -c 10.0.1.2 -u -p 5002 -P 2 -b 1m -t 5
+p4net> h1 cmd iperf -c 10.0.0.2 -P 4 -t 10 -i 1
+p4net> h1 cmd iperf -c 10.0.0.2 -u -p 5002 -P 2 -b 1m -t 5
 ```
 
 `-P n` 在客户端创建 n 条并行流，`[SUM]` 汇总其速率。iperf 2.1.9 和 iperf 3.16 的 `-b` 都按每条流设置，上面的两条 UDP 流总目标约为 2 Mbit/s。
@@ -308,8 +343,8 @@ mininet> h1 iperf -c 10.0.1.2 -u -p 5002 -P 2 -b 1m -t 5
 Linux 上可以先查看内核可用算法，再指定其中一种：
 
 ```shell
-mininet> h1 cat /proc/sys/net/ipv4/tcp_available_congestion_control
-mininet> h1 iperf -c 10.0.1.2 -Z reno -t 5
+p4net> h1 cmd cat /proc/sys/net/ipv4/tcp_available_congestion_control
+p4net> h1 cmd iperf -c 10.0.0.2 -Z reno -t 5
 ```
 
 `-Z` 设置本端 socket 的拥塞算法。反向或同时双向测试中，应分别检查实际发送端的拥塞算法。iperf 3 的对应选项为 `-C`。
@@ -322,12 +357,12 @@ mininet> h1 iperf -c 10.0.1.2 -Z reno -t 5
 
 ## 服务端与日志
 
-`-s` 启动服务端。Linux 上的 `-D` 让服务端后台化。Mininet 实验中使用前面的 `Popen` 对象更便于保存进程身份和清理。
+`-s` 启动服务端。Linux 上的 `-D` 让服务端自行后台化。上面的实验用 Bash 将服务端放到后台，直接记录 `$!` 便于清理本次启动的进程。
 
 `-o file` 将 iperf 2 的报告写入指定文件：
 
 ```shell
-mininet> h1 iperf -c 10.0.1.2 -t 5 -o /tmp/h1-iperf.log
+p4net> h1 cmd iperf -c 10.0.0.2 -t 5 -o /tmp/h1-iperf.log
 ```
 
 iperf 2.1.9 服务端的 `-P n` 限制接受连接的累计次数，达到次数后停止继续监听，已经启动的测试线程可以完成。服务端的 `-1` 用于串行处理客户端。
@@ -336,16 +371,22 @@ iperf 2.1.9 服务端的 `-P n` 限制接受连接的累计次数，达到次数
 
 ## iperf 3 的 JSON 输出
 
-需要自动处理结果时，可以使用 iperf 3 的 `-J`，本文版本在测试结束后输出完整 JSON。下面仍在 h2 启动服务端，在 h1 执行普通正向 TCP 测试：
+需要自动处理结果时，可以使用 iperf 3 的 `-J`，本文版本在测试结束后输出完整 JSON。先在终端 B 启动 h2 的 iperf 3 服务端。
 
 ```shell
-mininet> px server3 = h2.popen(['iperf3', '-s', '-1', '-p', '5201'], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-mininet> h2 ss -ltn 'sport = :5201'
-mininet> h1 iperf3 -c 10.0.1.2 -p 5201 -t 5 -J --get-server-output > /tmp/iperf3-tcp.json
-mininet> py server3.wait(timeout=3)
+iperf3 -s -1 -p 5201 > "$iperf_log_dir/iperf3.log" 2>&1 &
+server3=$!
+ss -ltn 'sport = :5201'
 ```
 
-确认监听后再执行客户端。iperf 3 的 `-1` 表示完成一次测试后退出，与 iperf 2 的 `-1` 含义不同。要运行下一次测试，需要重新启动这个服务端。
+确认服务端已监听后，在另一个普通终端执行客户端。客户端在 h1 内运行，JSON 由当前用户的 shell 写到当前目录。
+
+```shell
+sudo ip netns exec h1 \
+  iperf3 -c 10.0.0.2 -p 5201 -t 5 -J --get-server-output > iperf3-tcp.json
+```
+
+iperf 3 的 `-1` 表示完成一次测试后退出，与 iperf 2 的 `-1` 含义不同。测试结束后，可在终端 B 用 `wait "$server3"` 检查退出状态。下次测试要重新启动服务端。
 
 普通 shell 中可这样读取接收端汇总速率：
 
@@ -353,7 +394,7 @@ mininet> py server3.wait(timeout=3)
 import json
 from pathlib import Path
 
-report = json.loads(Path('/tmp/iperf3-tcp.json').read_text())
+report = json.loads(Path('iperf3-tcp.json').read_text())
 if 'error' in report:
     raise RuntimeError(report['error'])
 
@@ -371,24 +412,20 @@ iperf 3 即使测试 UDP，也需要 TCP 控制连接来协商参数并交换结
 
 | 场景                  | 客户端命令                                          |
 | --------------------- | --------------------------------------------------- |
-| 普通 TCP              | `iperf -c 10.0.1.2 -t 10 -i 1`                      |
-| UDP，十进制 10 Mbit/s | `iperf -c 10.0.1.2 -u -p 5002 -b 10m -l 1400 -t 10` |
-| 反向单向              | `iperf -c 10.0.1.2 -R -t 10`                        |
-| 同一 socket 同时双向  | `iperf -c 10.0.1.2 --full-duplex -t 10`             |
-| 顺序双向              | `iperf -c 10.0.1.2 -r -L 5012 -t 10`                |
-| 四条 TCP 流           | `iperf -c 10.0.1.2 -P 4 -t 10`                      |
-| 固定传输量            | `iperf -c 10.0.1.2 -n 100M`                         |
+| 普通 TCP              | `iperf -c 10.0.0.2 -t 10 -i 1`                      |
+| UDP，十进制 10 Mbit/s | `iperf -c 10.0.0.2 -u -p 5002 -b 10m -l 1400 -t 10` |
+| 反向单向              | `iperf -c 10.0.0.2 -R -t 10`                        |
+| 同一 socket 同时双向  | `iperf -c 10.0.0.2 --full-duplex -t 10`             |
+| 顺序双向              | `iperf -c 10.0.0.2 -r -L 5012 -t 10`                |
+| 四条 TCP 流           | `iperf -c 10.0.0.2 -P 4 -t 10`                      |
+| 固定传输量            | `iperf -c 10.0.0.2 -n 100M`                         |
 
-在 Mininet 中执行时，客户端命令前加 `h1`。全部测试完成后，关闭前面创建的两个服务端并回收进程：
+在 P4Net CLI 中执行时，客户端命令前加 `h1 cmd`。全部测试完成后，在终端 B 用保存的 PID 停止 TCP 和 UDP 服务端。只运行了其中一个服务端时，只关掉对应进程即可。
 
 ```shell
-mininet> px tcp_server.terminate()
-mininet> py tcp_server.wait(timeout=3)
-mininet> px tcp_log.close()
-mininet> px udp_server.terminate()
-mininet> py udp_server.wait(timeout=3)
-mininet> px udp_log.close()
-mininet> exit
+kill "$tcp_server" "$udp_server"
+wait "$tcp_server" "$udp_server" || true
+exit
 ```
 
-默认 Mininet Host 共享 PID 空间，按名称执行 `killall iperf` 或 `pkill iperf` 可能影响其他节点和宿主机进程。实验日志位于共享文件系统中，多个服务端也应使用不同文件名。
+回到终端 A，输入 `exit`，让 P4Net 停止 BMv2 并回收本次实验的命名空间和链路。服务端日志可以从终端 B 打印的目录中取出。
