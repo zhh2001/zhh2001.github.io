@@ -8,6 +8,10 @@ outline: deep
 
 Mininet 是基于 Linux 的网络仿真工具。它通过进程、网络命名空间和虚拟链路构建主机与交换机，在同一台机器上运行真实的协议栈和应用，常用于 SDN 原型验证和实验复现。
 
+::: tip P4 实验
+要在 BMv2 上运行 P4 程序或练习 P4Runtime，建议从 [P4Net 快速上手](https://zhh2001.github.io/p4net/zh/getting-started/quickstart/) 开始。
+:::
+
 ## 安装
 
 Ubuntu/Debian 可以先使用发行版软件包：

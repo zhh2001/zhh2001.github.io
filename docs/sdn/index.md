@@ -117,7 +117,7 @@ P4 中的 INT 实现利用可编程数据平面（Programmable Data Plane，PDP�
 
 SDN 的收益来自更一致的策略、更短的变更路径和更完整的状态反馈。
 
-## 8 工程设计要点 {#_8-工程上最容易低估的部分}
+## 8 工程设计要点
 
 ### 状态一致性
 
@@ -141,10 +141,9 @@ SDN 的收益来自更一致的策略、更短的变更路径和更完整的状�
 
 ## 9 阅读顺序
 
-1. [Mininet](/sdn/mininet)：搭建可重复的虚拟拓扑，熟悉主机、交换机和控制器之间的连接。
-2. [P4 中文教程（GitHub）](https://github.com/zhh2001/p4-language-guide-zh)：在 BMv2 上运行 Hello P4，再做二层转发和 IPv4 路由实验。
-3. [P4Runtime 中文教程（GitHub）](https://github.com/zhh2001/p4runtime-cn-labs)：在 BMv2 上练习配置流水线、读写表项和控制器主备切换。
-4. [P4 INT](/sdn/int)：继续研究数据平面如何采集并导出逐跳状态。
-5. [iPerf](/sdn/iperf)：生成可控流量，检查吞吐量、UDP 丢包与抖动。
+1. 跟着 [P4Net 快速上手](https://zhh2001.github.io/p4net/zh/getting-started/quickstart/) 搭建双主机拓扑，验证 BMv2 转发。
+2. 用 [P4 中文教程（GitHub）](https://github.com/zhh2001/p4-language-guide-zh) 学习 P4 语法，运行 Hello P4、二层转发和 IPv4 路由示例。
+3. 在 [P4Runtime 中文教程（GitHub）](https://github.com/zhh2001/p4runtime-cn-labs) 中用 P4Net 练习配置流水线、读写表项和控制器主备切换。
+4. 阅读 [P4 INT](/sdn/int)，了解数据平面如何采集并导出逐跳状态。
 
-如果目标是先跑通实验，可以从 Mininet 和 iPerf 开始。
+搭建 OVS 拓扑或练习 OpenFlow 时，可以参考 [Mininet](/sdn/mininet)。需要测量吞吐量、UDP 丢包和抖动时，可以参考 [iPerf](/sdn/iperf)。

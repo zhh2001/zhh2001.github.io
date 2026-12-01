@@ -17,7 +17,7 @@
 ### 科研笔记
 
 - **网络架构与编程**：[SDN](docs/sdn/index.md)、[P4](https://github.com/zhh2001/p4-language-guide-zh)、[P4Runtime](https://github.com/zhh2001/p4runtime-cn-labs)、[INT 带内网络遥测](docs/sdn/int.md)
-- **实验环境与工具**：[Mininet](docs/sdn/mininet.md)、[iPerf](docs/sdn/iperf.md)、[WSL](docs/sdn/wsl.md)
+- **实验环境与工具**：[P4Net](https://github.com/zhh2001/p4net)、[Mininet](docs/sdn/mininet.md)、[iPerf](docs/sdn/iperf.md)、[WSL](docs/sdn/wsl.md)
 - **学术写作**：[LaTeX 排版](docs/sdn/writing/index.md)，包括公式、数值与单位、定理、图片、表格、算法、代码和参考文献
 
 ### 编程笔记
