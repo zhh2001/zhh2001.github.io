@@ -147,7 +147,7 @@ SDN 的收益来自更一致的策略、更短的变更路径和更完整的状�
 2. 用 [P4 中文教程（GitHub）](https://github.com/zhh2001/p4-language-guide-zh) 学习 P4 语法，运行 Hello P4、二层转发和 IPv4 路由示例。
 3. 在 [P4Runtime 中文教程（GitHub）](https://github.com/zhh2001/p4runtime-cn-labs) 中用 P4Net 练习配置流水线、读写表项和控制器主备切换。
 
-   想用 Go 编写 P4Runtime 控制器，可以参考 [P4Runtime Go SDK 和 p4ctl](https://github.com/zhh2001/p4runtime-go-controller)。
+   想用 Go 编写 P4Runtime 控制器，可以参考 [P4Runtime Go SDK 和 p4ctl](https://zhh2001.github.io/p4runtime-go-controller/)。
 
 4. 阅读 [P4 INT](/sdn/int)，了解数据平面如何采集并导出逐跳状态。
 

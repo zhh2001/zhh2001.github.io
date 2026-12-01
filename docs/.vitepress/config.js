@@ -6,9 +6,9 @@ const GA4_ID = 'G-414XCQ3MDV'
 
 const SDNNoteItems = [
   { text: 'P4 Lang', link: 'https://github.com/zhh2001/p4-language-guide-zh' },
-  { text: 'P4Runtime 实验', link: 'https://github.com/zhh2001/p4runtime-cn-labs' },
-  { text: 'P4Net', link: 'https://github.com/zhh2001/p4net' },
-  { text: 'P4Runtime Go SDK', link: 'https://github.com/zhh2001/p4runtime-go-controller' },
+  { text: 'P4Runtime', link: 'https://github.com/zhh2001/p4runtime-cn-labs' },
+  { text: 'P4Net', link: 'https://zhh2001.github.io/p4net/' },
+  { text: 'P4Runtime Go SDK', link: 'https://zhh2001.github.io/p4runtime-go-controller/' },
   { text: 'P4 INT', link: '/sdn/int' },
   { text: 'WSL', link: '/sdn/wsl' },
   { text: 'Mininet', link: '/sdn/mininet' },
