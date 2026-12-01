@@ -93,6 +93,8 @@ P4 中的 INT 实现利用可编程数据平面（Programmable Data Plane，PDP�
 6. 计数器、Digest、PacketIn 或 INT 报告把运行状态送回控制侧。
 7. 控制应用根据新状态保留、修改或撤销已有规则。
 
+用不同工具搭建同一个 P4 拓扑时，可以参考 [P4Net 与 Mininet 的 BMv2 实验对照](/sdn/mininet#p4net-mininet-bmv2)。
+
 ## 6 常见部署方式
 
 ### 集中式控制

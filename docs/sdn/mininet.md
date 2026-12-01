@@ -6,11 +6,51 @@ outline: deep
 
 # Mininet 网络拓扑与实验 {#mininet}
 
-Mininet 是基于 Linux 的网络仿真工具。它通过进程、网络命名空间和虚拟链路构建主机与交换机，在同一台机器上运行真实的协议栈和应用，常用于 SDN 原型验证和实验复现。
+Mininet 是基于 Linux 的网络仿真工具，可以用网络命名空间和虚拟链路搭建主机与交换机。本文以 OVS 为例，介绍如何搭建拓扑、配置链路和接入 OpenFlow 控制器。
 
 ::: tip P4 实验
 要在 BMv2 上运行 P4 程序或练习 P4Runtime，建议从 [P4Net 快速上手](https://zhh2001.github.io/p4net/zh/getting-started/quickstart/) 开始。
 :::
+
+## 同一个 BMv2 实验的两种启动方式 {#p4net-mininet-bmv2}
+
+在同一台 WSL2 主机上，用 Mininet 2.3.0 和 P4Net 1.12.0 分别搭建 `h1 -- s1 -- h2`，两边都使用 BMv2 1.15.0、同一份 P4 程序和相同的主机地址。两台主机接在交换机的端口 1 和 2，P4 程序按入口端口把帧转发给另一台主机，无需下发表项。[双栈 P4 程序](https://github.com/zhh2001/p4net/blob/v1.12.0/examples/dual_stack/dual_stack.p4)
+
+| 环节 | Mininet + BMv2 | P4Net |
+| --- | --- | --- |
+| 编译 | 在启动前用 `p4c-bm2-ss` 生成 BMv2 JSON 和 P4Info。 | 拓扑指定 `.p4` 源文件，由 P4Net 编译并管理产物。 |
+| 启动交换机 | 拓扑脚本导入 P4Lang 教程的 `P4RuntimeSwitch`，配置 BMv2 可执行文件、设备 ID、gRPC 端口和链路端口。 | 用 `add_switch()` 声明 BMv2 交换机，用 `add_link()` 指定连接端口。P4Net 负责将接口绑定到 BMv2 端口并启动进程。 |
+| 安装流水线 | 本次以 `--no-p4` 启动交换机，再用 P4Runtime Shell 仲裁并下发同一次编译的 JSON 和 P4Info。 | 默认在 CLI 出现前由内置客户端安装流水线，并执行拓扑中的 `setup(net)`。 |
+| 清理 | 在拓扑脚本的 `finally` 中调用 `net.stop()`，移除链路、通过适配类停止 BMv2，并结束主机进程。 | 在 CLI 输入 `exit`，P4Net 关闭控制连接、停止 BMv2 并回收命名空间和链路。 |
+
+Mininet 拓扑脚本通过适配类接入 BMv2。这里的 `h1`、`h2` 是已创建的 Mininet 主机，`port2` 指交换机一侧的端口。
+
+```python
+from p4runtime_switch import P4RuntimeSwitch
+
+s1 = net.addSwitch(
+    's1', cls=P4RuntimeSwitch, sw_path='/usr/local/bin/simple_switch_grpc',
+    device_id=1, grpc_port=50051,
+)
+net.addLink(h1, s1, port2=1)
+net.addLink(h2, s1, port2=2)
+```
+
+实测中，Mininet 启动的 BMv2 已在监听 gRPC 端口，IPv4 的 `ping` 仍未通过。用 P4Runtime Shell 下发流水线后，两台主机才能互通。P4Lang 教程提供的 `run_exercise.py` 可以把启动拓扑和下发配置封装到同一个入口，具体实验需要提供拓扑及运行时配置。[BMv2 适配类](https://github.com/p4lang/tutorials/blob/134fcfa1c9e40eccdc6ae8f835084273902e29de/utils/p4runtime_switch.py) · [P4Lang 实验运行脚本](https://github.com/p4lang/tutorials/blob/134fcfa1c9e40eccdc6ae8f835084273902e29de/utils/run_exercise.py)
+
+在 P4Net 仓库根目录，用已安装的 CLI 启动双栈示例即可开始测试。
+
+```shell
+sudo "$(command -v p4net)" examples/dual_stack/topology.py
+```
+
+```text
+p4net> pingall
+p4net> pingall6
+p4net> exit
+```
+
+两套流程的 IPv4 和 IPv6 双向连通检查都通过，退出后也都关闭了实验使用的 BMv2 gRPC 端口并回收链路。自己搭 P4 实验时，P4Net 的优势是省去单独接入 BMv2 适配类和编排流水线下发的工作。想继续在这套拓扑上发流量，可以接着做 [iPerf 实验](/sdn/iperf)。
 
 ## 安装
 
