@@ -27,7 +27,7 @@ head:
 hero:
   name: 张恒华
   text: 技术爱好者
-  tagline: SDN, PDP, P4, INT, Mininet
+  tagline: SDN, PDP, P4, INT, P4Net
   image:
     src: /typewriter.svg
     alt: Typewriter
