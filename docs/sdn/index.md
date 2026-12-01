@@ -143,7 +143,7 @@ SDN 的收益来自更一致的策略、更短的变更路径和更完整的状�
 
 1. [Mininet](/sdn/mininet)：搭建可重复的虚拟拓扑，熟悉主机、交换机和控制器之间的连接。
 2. [P4 中文教程（GitHub）](https://github.com/zhh2001/p4-language-guide-zh)：在 BMv2 上运行 Hello P4，再做二层转发和 IPv4 路由实验。
-3. [P4Runtime](/sdn/p4runtime)：学习控制器如何配置流水线、写入实体并接收异步事件。
+3. [P4Runtime 中文教程（GitHub）](https://github.com/zhh2001/p4runtime-cn-labs)：在 BMv2 上练习配置流水线、读写表项和控制器主备切换。
 4. [P4 INT](/sdn/int)：继续研究数据平面如何采集并导出逐跳状态。
 5. [iPerf](/sdn/iperf)：生成可控流量，检查吞吐量、UDP 丢包与抖动。
 
