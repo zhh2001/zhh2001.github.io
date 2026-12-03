@@ -128,7 +128,6 @@ export default defineConfig({
       { icon: 'github', link: 'https://github.com/zhh2001' },
       { icon: 'googlescholar', link: 'https://scholar.google.com/citations?user=nCPBFuMAAAAJ' },
       { icon: 'orcid', link: 'https://orcid.org/0009-0005-9456-8936' },
-      { icon: 'qq', link: 'mailto:1652709417@qq.com' },
     ]
   },
   sitemap: { hostname: SITE_URL }
