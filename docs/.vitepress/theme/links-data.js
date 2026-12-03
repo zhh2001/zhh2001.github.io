@@ -395,6 +395,7 @@ export const friends = [
     links: [
       { icon: linkIcon, link: 'https://kingrious.github.io' },
       { icon: 'github', link: 'https://github.com/Kingrious' },
+      { icon: 'orcid', link: 'https://orcid.org/0009-0004-5696-8050' },
     ]
   },
   {
