@@ -371,6 +371,7 @@ export const friends = [
     avatar: 'https://xiheqiu.github.io/assets/img/qxh.png',
     links: [
       { icon: linkIcon, link: 'https://xiheqiu.github.io' },
+      { icon: 'googlescholar', link: 'https://scholar.google.com/citations?user=yRT1hmYAAAAJ' },
     ]
   },
   {
