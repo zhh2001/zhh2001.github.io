@@ -51,6 +51,20 @@
     }
 }
 
+@media (min-width: 1280px) {
+    .resume-page .VPDoc:not(.has-sidebar) > .container {
+        max-width: 1088px;
+    }
+
+    .resume-page .VPDoc:not(.has-sidebar) > .container > .content {
+        max-width: 832px;
+    }
+
+    .resume-page .VPDoc.has-aside .content-container {
+        max-width: 768px;
+    }
+}
+
 .MathJax {
     position: static !important;
 }

@@ -3,6 +3,7 @@ title: 张恒华的个人简历
 titleTemplate: false
 search: false
 sidebar: false
+pageClass: resume-page
 outline: 2
 prev: false
 next: false
