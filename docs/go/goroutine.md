@@ -8,8 +8,6 @@ outline: deep
 
 goroutine 是由 Go 运行时调度的轻量执行单元。多个 goroutine 可以复用操作系统线程，各自的栈按需增长和收缩。栈的初始大小属于运行时实现细节。大量 goroutine 会占用内存和其他资源，并发数量需要结合实际负载控制。
 
-本文以 Go 1.26.x 为基准，介绍调度器、同步原语、channel 和 context。
-
 ## 1. 启动 goroutine
 
 `go f()` 在新的 goroutine 中调用 `f`。函数值和实参由当前 goroutine 先求值，新 goroutine 随后执行调用。并发不一定意味着并行，实际并行度还受到 `GOMAXPROCS` 和可用 CPU 的限制。
