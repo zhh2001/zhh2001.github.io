@@ -8,8 +8,6 @@ outline: deep
 
 gRPC 是一套基于服务定义生成客户端与服务端代码的 RPC 框架。Go 项目通常用 Protocol Buffers 描述消息和服务，调用数据通过 HTTP/2 连接传输。本文先用 `net/rpc` 说明 RPC 的基本过程，再进入 Protobuf、流式调用、元数据、拦截器和错误处理。
 
-示例以 Go 1.26.x、gRPC-Go v1.84.0 和 `google.golang.org/protobuf` v1.36.11 为基准，使用 proto3。生成插件分别固定为 `protoc-gen-go` v1.36.11 和 `protoc-gen-go-grpc` v1.6.2。插件、运行库和 `protoc` 的版本号彼此独立。
-
 ## 1. RPC
 
 RPC（Remote Procedure Call，远程过程调用）是一种通信模型。调用方使用本地接口发起请求，框架负责消息编码、网络传输和结果返回。业务代码需要处理远程调用中的网络故障、超时和重复执行等情况。
