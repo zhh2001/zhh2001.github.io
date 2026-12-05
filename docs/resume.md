@@ -94,12 +94,12 @@ head:
 
 期刊审稿人：
 
-- *Future Generation Computer Systems* (FGCS) <Badge type="warning" text="中科院二区" />
+- *Future Generation Computer Systems* (FGCS)
 
 会议审稿人：
 
-- ACM Web Conference (WWW)  <Badge type="danger" text="CCF-A" />
-- ACM Symposium on Cloud Computing (SoCC) <Badge type="danger" text="CCF-B" />
+- ACM Web Conference (WWW)
+- ACM Symposium on Cloud Computing (SoCC)
 
 ## 实习经历
 
