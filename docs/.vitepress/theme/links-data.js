@@ -82,6 +82,15 @@ export const members = [
     ]
   },
   {
+    name: 'Sigrika-善良耙耙柑🍊',
+    desc: '记录我的二次元之旅',
+    avatar: 'https://qwq.sigrika.cc/assets/images/avatar.gif',
+    links: [
+      { icon: linkIcon, link: 'https://qwq.sigrika.cc/' },
+      { icon: 'TikTok', link: 'https://www.douyin.com/user/MS4wLjABAAAAXeEuTMchdR4JFWHouhu92ll4-jqVwZSFb4fGH79f7n0' },
+    ]
+  },
+  {
     name: 'BiuXin 与光',
     desc: '记录生活、分享心情与日常',
     avatar: 'https://x.xinb.de/i/2024/11/06/027080.gif',
