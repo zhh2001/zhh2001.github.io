@@ -87,7 +87,7 @@ export const members = [
     avatar: 'https://qwq.sigrika.cc/assets/images/avatar.gif',
     links: [
       { icon: linkIcon, link: 'https://qwq.sigrika.cc/' },
-      { icon: 'TikTok', link: 'https://www.douyin.com/user/MS4wLjABAAAAXeEuTMchdR4JFWHouhu92ll4-jqVwZSFb4fGH79f7n0' },
+      { icon: 'tiktok', link: 'https://www.douyin.com/user/MS4wLjABAAAAXeEuTMchdR4JFWHouhu92ll4-jqVwZSFb4fGH79f7n0' },
     ]
   },
   {
