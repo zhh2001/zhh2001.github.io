@@ -196,4 +196,11 @@ head:
 项目主体：湖南广电\
 角色：Web前端工程师
 
+## 开源贡献
+
+- [p4c](https://github.com/p4lang/p4c)：P4 官方编译器，核心库开源贡献者。
+- [P4 Language Guide 中文教程](https://github.com/zhh2001/p4-language-guide-zh)：系统化的 P4 语言中文教程，作者及维护者。
+- [P4Net](https://github.com/zhh2001/p4net)：原生面向 P4 的轻量级网络实验框架，创建者及维护者。
+- [P4Runtime Go Controller](https://github.com/zhh2001/p4runtime-go-controller)：基于 Go 的 P4Runtime 控制器，创建者及维护者。
+
 <Comments />
