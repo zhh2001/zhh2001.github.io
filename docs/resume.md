@@ -8,7 +8,7 @@ outline: 2
 prev: false
 next: false
 footer: false
-description: 张恒华的教育背景、科研论文、学术服务与软件开发经历，研究方向包括软件定义网络、可编程数据平面与带内网络遥测。
+description: 张恒华的教育背景、科研论文、学术服务、软件开发经历与开源贡献，研究方向包括软件定义网络、可编程数据平面与带内网络遥测。
 head:
   - - link
     - rel: canonical
