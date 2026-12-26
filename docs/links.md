@@ -36,6 +36,13 @@ import {
   VPTeamPageSection
 } from 'vitepress/theme'
 import { members, friends } from './.vitepress/theme/links-data.js'
+
+// VPTeamMembers 按传入顺序渲染卡片，两个分组分别设置样式
+function vFeatured(el, { value }) {
+  el.querySelectorAll('.VPTeamMembersItem').forEach((card, index) => {
+    card.classList.toggle('featured', value[index]?.featured === true)
+  })
+}
 </script>
 
 <VPTeamPage>
@@ -45,12 +52,12 @@ import { members, friends } from './.vitepress/theme/links-data.js'
       各路大佬 | <a class="apply-link" href="#apply" target="_self">申请友链</a>
     </template>
   </VPTeamPageTitle>
-  <VPTeamMembers size="small" :members="members" />
+  <VPTeamMembers v-featured="members" size="small" :members="members" />
   <VPTeamPageSection>
     <template #title>成长路上</template>
     <template #lead>朋友、同学、老师</template>
     <template #members>
-      <VPTeamMembers size="small" :members="friends" />
+      <VPTeamMembers v-featured="friends" size="small" :members="friends" />
     </template>
   </VPTeamPageSection>
 </VPTeamPage>
@@ -89,5 +96,14 @@ import { members, friends } from './.vitepress/theme/links-data.js'
   scroll-margin-top: calc(var(--vp-nav-height) + 16px);
   font-size: 24px;
   font-weight: bold;
+}
+
+:deep(.VPTeamMembersItem.featured .profile) {
+  border-radius: inherit;
+  background-image:
+    radial-gradient(ellipse at top left, #ffba7b40, transparent 65%),
+    radial-gradient(ellipse at bottom right, #ac92ff40, transparent 65%),
+    linear-gradient(135deg, transparent 20%, #ff8fac26 65%, transparent);
+  box-shadow: inset 0 0 0 1px #ec91ae38;
 }
 </style>

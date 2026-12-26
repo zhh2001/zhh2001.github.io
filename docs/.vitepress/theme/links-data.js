@@ -4,6 +4,7 @@ export const linkIcon = {
 
 export const members = [
   {
+    featured: true,
     name: '浮生',
     desc: '天行健，君子以自强不息',
     avatar: 'https://maozm.art/assets/profile-avatar.webp',
@@ -386,6 +387,19 @@ export const friends = [
   },
   {
     ...suesInfo,
+    featured: true,
+    name: '邬雨航',
+    desc: '大模型爱好者',
+    title: '硕士生',
+    avatar: 'https://avatars.githubusercontent.com/u/113747888',
+    links: [
+      { icon: linkIcon, link: 'https://vovyh.github.io' },
+      { icon: 'gmail', link: 'mailto:vovyh0514@gmail.com' },
+      { icon: 'github', link: 'https://github.com/VovyH' },
+    ]
+  },
+  {
+    ...suesInfo,
     name: '彭海东',
     desc: '入侵检测领域大佬',
     title: '硕士生',
@@ -418,18 +432,6 @@ export const friends = [
       { icon: 'gmail', link: 'mailto:sukkkzcy@gmail.com' },
       { icon: 'github', link: 'https://github.com/Sukkk-zcy' },
       { icon: 'telegram', link: 'https://t.me/sukkkzcy' },
-    ]
-  },
-  {
-    ...suesInfo,
-    name: '邬雨航',
-    desc: '大模型爱好者',
-    title: '硕士生',
-    avatar: 'https://avatars.githubusercontent.com/u/113747888',
-    links: [
-      { icon: linkIcon, link: 'https://vovyh.github.io' },
-      { icon: 'gmail', link: 'mailto:vovyh0514@gmail.com' },
-      { icon: 'github', link: 'https://github.com/VovyH' },
     ]
   },
 ]
